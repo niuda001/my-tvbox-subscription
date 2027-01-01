@@ -1,33 +1,36 @@
 version: "1.0"
 name: update-subscription
 displayName: 每日更新 TVBox 订阅
-
-# 定时触发：每天两次（UTC 10:00 / 22:00，对应北京时间 18:00 / 次日 06:00）
-triggers:
-  schedule:
-    - '0 0 10,22 * * ?'
-
 stages:
-  - name: build
-    displayName: 更新订阅
-    strategy: naturally
-    trigger: auto
-    steps:
-      - step: build@python
-        name: build_subscription
-        displayName: 检测并生成 1080p/4K 订阅
-        pythonVersion: 3.9
-        commands:
-          # 插件自带的 Python 3.9 装不了 av 19.1.0（需 3.12+），从国内镜像下载 Python 3.12
-          - curl -fsSL -o /tmp/py312.tar.gz "https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone/20261003/cpython-3.12.15%2B20261003-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
-          - mkdir -p $HOME/py312 && tar -xzf /tmp/py312.tar.gz -C $HOME/py312
-          - $HOME/py312/python/bin/python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple av==19.1.0
-          - $HOME/py312/python/bin/python3 -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
-          - git config user.name "gitee-go[bot]"
-          - git config user.email "gitee-go[bot]@noreply.gitee.com"
-          - git add output
-          - git diff --staged --quiet || git commit -m "update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
-          - set +x
-          - printf 'https://%s:%s@gitee.com\n' "${PUSH_USER}" "${PUSH_PASS}" > "$HOME/.git-credentials"
-          - git config --global credential.helper store
-          - git push origin HEAD:main
+- name: 更新订阅
+  displayName: 更新订阅
+  strategy: naturally
+  trigger: auto
+  steps:
+  - step: build@python
+    name: build_subscription
+    displayName: 检测并生成 1080p/4K 订阅
+    pythonVersion: "3.9"
+    commands:
+    - curl -fsSL -o /tmp/py312.tar.gz "https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone/20261003/cpython-3.12.15%2B20261003-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+    - mkdir -p $HOME/py312 && tar -xzf /tmp/py312.tar.gz -C $HOME/py312
+    - $HOME/py312/python/bin/python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple
+      av==19.1.0
+    - $HOME/py312/python/bin/python3 -u build.py --out output --per 1 --workers 40
+      --timeout 5 --min-channels 30
+    - "git config user.name \"gitee-go[bot]\""
+    - "git config user.email \"gitee-go[bot]@noreply.gitee.com\""
+    - git add output
+    - git diff --staged --quiet || git commit -m "update tvbox subscription $(date
+      -u '+%Y-%m-%d %H:%M') UTC"
+    - set +x
+    - "printf 'https://%s:%s@gitee.com\\n' \"${PUSH_USER}\" \"${PUSH_PASS}\" > \"\
+      $HOME/.git-credentials\""
+    - git config --global credential.helper store
+    - git push origin HEAD:main
+triggers:
+  trigger: manual
+notify: []
+ref_variable:
+- PUSH_USER
+- PUSH_PASS
