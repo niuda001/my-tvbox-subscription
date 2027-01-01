@@ -26,5 +26,5 @@ stages:
           - git config user.name "gitee-go[bot]"
           - git config user.email "gitee-go[bot]@noreply.gitee.com"
           - git add output
-          - git diff --staged --quiet || git commit -m "chore: update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
+          - git diff --staged --quiet || git commit -m "update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
           - git push origin HEAD:main
