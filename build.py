@@ -72,6 +72,10 @@ def canon(name):
             return None, None
         return "CGTN", "央视"
 
+    # “内蒙古蒙古语卫视”不是内蒙古卫视的汉语频道，不要合并到同一频道。
+    if ("内蒙古" in s or "内蒙" in s) and ("蒙语" in s or "蒙古语" in s):
+        return None, None
+
     for alias, std in SAT_ALIAS.items():
         s = s.replace(alias + "卫视", std + "卫视")
     # 卫视 4K
@@ -166,7 +170,9 @@ EXCLUDED_HOSTS = {
 SOURCE_BLOCKLIST = (
     ("*", re.compile(r"(?i)siauliairsavlt\.pw(?:/|$)"), "俄语付费提示页"),
     ("*", re.compile(r"(?i)cdn5\.163189\.xyz/163189/ngds(?:$|[?#])"), "HLS 分片扩展名异常"),
+    ("*", re.compile(r"(?i)kazmazpaz\.ru(?:/|$)"), "俄语付费提示页"),
     ("CCTV-2", re.compile(r"(?i)^https?://p2\.bdstatic\.com/rtmp\.liveshow\.lss-user\.baidubce\.com/"), "实为 CCTV-1"),
+    ("CCTV-4", re.compile(r"(?i)^https?://[^/]*wcetv\.com/"), "CCTV-4 美洲版，非主频道"),
     ("CCTV-5", re.compile(r"(?i)(?:[?&]id=cctv5p(?:&|$)|(?:/|_)cctv5p(?:[._/-]|$))"), "实为 CCTV-5+"),
     ("CCTV-8", re.compile(r"(?i)(?:[?&]id=cctv8k(?:&|$)|(?:/|_)cctv8k(?:[._/-]|$))"), "实为 CCTV-8K"),
     ("CCTV-10", re.compile(r"(?i)^https?://221\.226\.51\.220:50081/newlive/live/hls/11/"), "实为 CCTV-11"),
@@ -178,13 +184,18 @@ SOURCE_BLOCKLIST = (
     ("东方卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/20/"), "实为陕西新闻资讯"),
     ("山东卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/26/"), "实为北京卫视"),
     ("广东卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/22/"), "实为陕西银龄"),
-    ("陕西卫视", re.compile(r"(?i)G_SHANXI-HQ|(?:^|[/_.-])sxwshd(?:[._/-]|$)"), "实为山西卫视"),
+    ("湖北卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/19/"), "实为陕西卫视"),
+    ("广东卫视", re.compile(r"(?i)(?:^|/)nfws(?:\.m3u8)?(?:$|[?#])"), "实为大湾区卫视"),
+    ("山西卫视", re.compile(r"(?i)G_SHANXI-HQ"), "实为陕西卫视"),
+    ("陕西卫视", re.compile(r"(?i)(?:^|[/_.-])sxws(?:hd)?(?:[._/-]|$)"), "实为山西卫视"),
     ("新疆卫视", re.compile(r"(?i)218\.84\.12\.186:8001/hls/main/playlist\.m3u8"), "实为奎屯 KTTV-1"),
     ("东南卫视", re.compile(r"(?i)^https?://101\.66\.(?:198\.104|199\.59):9901/tsfile/live/0137_1"), "实为东方卫视"),
     ("东南卫视", re.compile(r"(?i)live\.zohi\.tv/video/s10001-fztv-3"), "实测为不可用提示页"),
     ("河北卫视", re.compile(r"(?i)^https?://101\.66\.(?:195\.168|198\.104):9901/tsfile/live/0117_1"), "实为湖北卫视"),
     ("厦门卫视", re.compile(r"(?i)^https?://120\.40\.39\.246:352/newlive/live/hls/28/"), "实为深圳卫视"),
     ("欢笑剧场4K", re.compile(r"(?i)hxjchd"), "实为多彩文体 4K"),
+    ("中国教育1", re.compile(r"(?i)^https?://[^/]*wcetv\.com/"), "实为美国 WCETV 频道"),
+    ("内蒙古卫视", re.compile(r"(?i)^https?://play1-qk\.nmtv\.cn/live/1769652018126032\.m3u8(?:$|[?#])"), "实为内蒙古蒙语卫视"),
 )
 
 
@@ -205,6 +216,16 @@ PREFERRED_HOSTS = {
         "222.223.41.27",
         "113.195.172.192",
     ),
+    "CCTV-4": ("122.136.195.178", "shangyan-livod-cdn.cmsrict.com"),
+    "CGTN": (
+        "english-livebkali.cgtn.com",
+        "english-livetx.cgtn.com",
+        "amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv",
+    ),
+    "山西卫视": ("173.208.212.130", "192.151.150.154"),
+    "广东卫视": ("192.151.150.154",),
+    "湖北卫视": ("221.14.142.118",),
+    "中国教育1": ("shangyan-livod-cdn.cmsrict.com",),
 }
 
 
