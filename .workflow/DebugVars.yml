@@ -10,12 +10,13 @@ stages:
     steps:
       - step: build@python
         name: dbg_vars
-        displayName: 打印环境信息
+        displayName: 检查克隆配置
         pythonVersion: 3.9
         commands:
           - set +x
-          - env | cut -d= -f1 | sort | tr '\n' ' '
-          - echo ""
-          - echo "GITEE_PARAMS=$GITEE_PARAMS"
-          - ls -la $HOME | head -30
-          - ls -la . | head -40
+          - echo "CLONE_USER=$AGILE_GITEE_GO_CLONE_USER"
+          - echo "SYS_PARAM_DIR=$SYSTEM_PARAMETER_RESULT_DIR"
+          - ls -la $SYSTEM_PARAMETER_RESULT_DIR 2>/dev/null | head -20
+          - ls -la $SYSTEM_FILE_PARAMETER_CACHE 2>/dev/null | head -20
+          - sed -E 's#(https?://[^:/]+:)[^@]+@#\1***@#g' .git/config
+          - env | grep -iE 'token|param|secret|clone' | cut -d= -f1
