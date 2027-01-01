@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/apt
 
 ## 自动更新
 
-- **云端**：GitHub Actions 工作流 `.github/workflows/update-subscription.yml`，每天北京时间 **06:00、18:00** 自动构建并提交（生成 `1080p.m3u`、`4k.m3u`、`tvbox.m3u`、`aptv.m3u` 和报告），**电脑关机也会更新**。
+- **云端**：GitHub Actions 工作流 `.github/workflows/update-subscription.yml`，每天北京时间 **07:00、19:00** 自动构建并提交（生成 `1080p.m3u`、`4k.m3u`、`tvbox.m3u`、`aptv.m3u` 和报告；时间安排在 Max4ev1r 约 06:27、18:27 更新之后），**电脑关机也会更新**。
 - **优先快源**：Max4ev1r 每日实测的线路优先参与选择，通过本项目的直播校验后优先使用；失效或校验失败时自动回退到原有上游。
 - 构建前会过滤已确认的错台、付费占位页和畸形地址。
 - 若通过检测的频道不足 30 个，保留上次结果不覆盖。
