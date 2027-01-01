@@ -59,7 +59,7 @@ class AptvOutputTest(unittest.TestCase):
         self.assertTrue(lines[7].endswith('group-title="4K/8K",河北卫视4K'))
         self.assertNotIn("1920x1080", "\n".join(lines))
 
-    def test_publish_writes_aptv_with_only_published_entries(self):
+    def test_publish_writes_combined_tvbox_and_aptv_with_only_published_entries(self):
         def entry(channel, group, width, height, scan, url):
             return {
                 "ch": channel, "grp": group, "w": width, "h": height, "scan": scan,
@@ -81,12 +81,18 @@ class AptvOutputTest(unittest.TestCase):
             output = Path(folder)
             self.assertTrue((output / "1080p.m3u").exists())
             self.assertTrue((output / "4k.m3u").exists())
+            self.assertTrue((output / "tvbox.m3u").exists())
             aptv = (output / "aptv.m3u").read_text(encoding="utf-8")
+            tvbox = (output / "tvbox.m3u").read_text(encoding="utf-8")
 
         self.assertEqual(aptv.count("#EXTINF"), 2)
         self.assertIn("CCTV-1", aptv)
         self.assertIn("河北卫视4K", aptv)
         self.assertNotIn("CCTV-5+", aptv)
+        self.assertEqual(tvbox.count("#EXTINF"), 2)
+        self.assertIn("CCTV-1 [1920x1080p|", tvbox)
+        self.assertIn("河北卫视4K [3840x2160p|", tvbox)
+        self.assertNotIn("CCTV-5+", tvbox)
 
 
 if __name__ == "__main__":

@@ -27,6 +27,10 @@ import hls
 ATTR = re.compile(r"([\w-]+)=\"([^\"]*)\"")
 TAIL = re.compile(r"\s*[\[(（【][^\])）】]*[\]）】]|\s*-\s*(sdr|hdr|hevc|h264|h265|2160p?)\b.*$", re.I)
 MIRRORS = ("{u}", "https://gh-proxy.com/{u}", "https://gh.bravetimes.cn/{u}", "https://ghfast.top/{u}")
+# Max4ev1r 每天实测并发布的国内快源。它的线路优先参与选择，但仍需通过本项目的
+# 坏源过滤、真实解码和连续分片复核；不通过时自动回退到原有上游。
+FAST_SOURCE = "https://raw.githubusercontent.com/Max4ev1r/iptv-subscription/main/tv.m3u"
+PRIORITY_SOURCES = frozenset({FAST_SOURCE})
 
 
 # ---------------- 频道归一化 ----------------
@@ -265,8 +269,11 @@ def collect(documents):
                 old = pool[url]
                 if ch.endswith("4K") and old["ch"] == ch[:-2]:
                     old.update(ch=ch, grp=group)
+                if origin in PRIORITY_SOURCES and old["ch"] == ch:
+                    old["feed_priority"] = 0
                 continue
-            e.update(url=url, ch=ch, grp=group, host=host)
+            e.update(url=url, ch=ch, grp=group, host=host,
+                     feed_priority=0 if origin in PRIORITY_SOURCES else 1)
             pool[url] = e
     if blocked:
         print("  已过滤已知错台/坏源：" + "、".join(
@@ -377,8 +384,8 @@ def rank(e, used_hosts=()):
     priority = preferred.index(e["host"]) if e["host"] in preferred else len(preferred)
     host, media = route_hosts(e)
     shared = host in used_hosts or media in used_hosts
-    return (-e["h"], -e["w"], shared, priority, e["scan"] != "p", e.get("slow", False),
-            bool(used_hosts) and media != host, -e["fps"],
+    return (-e["h"], -e["w"], shared, e["scan"] != "p", e.get("feed_priority", 1),
+            priority, e.get("slow", False), bool(used_hosts) and media != host, -e["fps"],
             not e["hdr"], -e["depth"], -e["mbps"], e["ms"], e["url"])
 
 
@@ -406,7 +413,8 @@ def select_live(decoded, per, workers, timeout):
         ch = e["ch"]
         entries = candidates[ch]
         preferred = PREFERRED_HOSTS.get(ch)
-        if preferred and e["host"] not in preferred and not is_uhd(e):
+        if (preferred and e["host"] not in preferred and not is_uhd(e)
+                and e.get("feed_priority", 1) != 0):
             fallback[ch].append(e)
         else:
             entries.append(e)
@@ -581,6 +589,7 @@ def publish(args, picked, counts, checked, feeds):
         (out / stale).unlink(missing_ok=True)
     for name, items in lists.items():
         emit(out / (name + ".m3u"), items, args.epg)
+    emit(out / "tvbox.m3u", published, args.epg)
     write_aptv_playlist(out / "aptv.m3u", published)
     report(out / "report.md", ordered, counts, checked, feeds)
 

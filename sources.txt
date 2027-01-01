@@ -1,6 +1,9 @@
 # 上游直播源清单（一行一个地址）
 # GitHub 原始文件优先直连，失败时尝试镜像。重复的播放地址只探测一次。
 
+# Max4ev1r 每日实测国内快源（优先候选，需通过本项目的直播校验）
+https://raw.githubusercontent.com/Max4ev1r/iptv-subscription/main/tv.m3u
+
 # 每日自动构建，央视/卫视分开，条目自带 response-time（最稳）
 https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8
 https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8

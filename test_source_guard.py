@@ -1,5 +1,6 @@
 import collections
 import unittest
+from unittest.mock import patch
 
 import build
 
@@ -74,6 +75,35 @@ class SourceGuardTest(unittest.TestCase):
     def test_mongolian_channel_is_not_folded_into_inner_mongolia(self):
         self.assertEqual(build.canon("内蒙古蒙古语卫视"), (None, None))
         self.assertEqual(build.canon("内蒙古卫视"), ("内蒙古卫视", "卫视"))
+
+    def test_fast_source_entries_get_priority(self):
+        entries = build.collect([
+            ("CCTV-1,http://fast.test/cctv1.m3u8", build.FAST_SOURCE),
+            ("CCTV-2,http://normal.test/cctv2.m3u8", "https://example.test/other.m3u"),
+        ])
+        priority = {entry["ch"]: entry["feed_priority"] for entry in entries}
+        self.assertEqual(priority, {"CCTV-1": 0, "CCTV-2": 1})
+
+    def test_fast_source_wins_before_fallback_but_still_needs_confirmation(self):
+        base = dict(
+            ch="CCTV-4", grp="央视", w=1920, h=1080, codec="h264", scan="p",
+            depth=8, hdr="", ms=1, mbps=5, fps=25, host="pref.test",
+            media_host="pref.test", url="preferred", feed_priority=1,
+        )
+        fast = dict(base, host="fast.test", media_host="fast.test", url="fast", feed_priority=0)
+
+        with patch.dict(build.PREFERRED_HOSTS, {"CCTV-4": ("pref.test",)}), \
+             patch("build.confirm_live", side_effect=lambda entry, timeout: entry):
+            picked, checked = build.select_live([base, fast], 1, 2, 1)
+        self.assertEqual(picked["CCTV-4"][0]["url"], "fast")
+        self.assertEqual(checked, 1)
+
+        with patch.dict(build.PREFERRED_HOSTS, {"CCTV-4": ("pref.test",)}), \
+             patch("build.confirm_live",
+                   side_effect=lambda entry, timeout: None if entry["url"] == "fast" else entry):
+            picked, checked = build.select_live([base, fast], 1, 2, 1)
+        self.assertEqual(picked["CCTV-4"][0]["url"], "preferred")
+        self.assertEqual(checked, 2)
 
     def test_malformed_url_with_repeated_scheme_is_skipped(self):
         feed = "\n".join([
