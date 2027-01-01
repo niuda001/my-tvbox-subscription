@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/apt
 
 ## 自动更新
 
-- **云端**：GitHub Actions 工作流 `.github/workflows/update-subscription.yml`，每天北京时间 **07:00、19:00** 自动构建并提交（生成 `1080p.m3u`、`4k.m3u`、`extras.m3u`、`tvbox.m3u`、`aptv.m3u` 和报告；时间安排在 Max4ev1r 约 06:27、18:27 更新之后），**电脑关机也会更新**。
+- **云端**：GitHub Actions 工作流 `.github/workflows/update-subscription.yml`，每天北京时间 **07:05、19:05** 自动构建并提交（错开整点，避免 GitHub 调度高峰延迟或丢弃；生成 `1080p.m3u`、`4k.m3u`、`extras.m3u`、`tvbox.m3u`、`aptv.m3u` 和报告；时间安排在 Max4ev1r 约 06:27、18:27 更新之后），**电脑关机也会更新**。
 - **频道来源**：原有的 `live-hd.m3u` 是本地脚本从多个公开上游抓取、实测后合并出来的，不是单一上游。主要来源是 Supprise0901/TVBox_live、best-fan/iptv-sources、vbskycn/iptv、iptv-org/iptv、zxb7500644/tv-source 等。现在 GitHub Actions 每次都会重新拉取这些上游，并把 `seed/extra_channels.m3u` 作为补充频道目录和候选线路；所有候选重新解码、连续分片复核并测速，只发布通过验证的线路。
 - **优先快源**：Max4ev1r 每日实测的线路优先参与选择，通过本项目的直播校验后优先使用；失效或校验失败时自动回退到原有上游。
 - 构建前会过滤已确认的错台、付费占位页和畸形地址。

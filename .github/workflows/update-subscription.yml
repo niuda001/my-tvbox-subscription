@@ -2,9 +2,10 @@ name: Update TVBox subscription
 
 on:
   schedule:
-    # 11:00 and 23:00 UTC = 19:00 and 07:00 Beijing time.
+    # 11:05 and 23:05 UTC = 19:05 and 07:05 Beijing time.
+    # 避开整点调度高峰，GitHub 在整点可能延迟或丢弃定时任务。
     # Run after Max4ev1r's ~18:27/06:27 update so its newest playlist is used.
-    - cron: "0 11,23 * * *"
+    - cron: "5 11,23 * * *"
   workflow_dispatch:
 
 permissions:
