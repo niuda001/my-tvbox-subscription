@@ -31,15 +31,26 @@ DISPLAY_NAMES.update({
     "江苏卫视4K": "江苏卫视 4K",
     "深圳卫视4K": "深圳卫视 4K",
 })
+ANNOTATION_TAIL = re.compile(r"\s*\[[^\]]*\]\s*$")
+
+
+def clean_channel_name(name):
+    """去掉旧列表附加的实测标记，例如 [1920x1080p|H264|...]。"""
+    return ANNOTATION_TAIL.sub("", name).strip()
 
 
 def channel_key(name):
     """把主流程频道名与旧电视列表频道名归一到同一个合并键。"""
-    s = name.strip()
-    if s in ("CCTV-4K 超高清", "CCTV-4K"):
+    s = clean_channel_name(name)
+    compact = re.sub(r"\s+", "", s).upper()
+    if compact.startswith(("CCTV4K", "CCTV-4K")):
         return "CCTV-4K"
-    if s in ("CCTV-8K 超高清", "CCTV-8K"):
+    if compact.startswith(("CCTV8K", "CCTV-8K")):
         return "CCTV-8K"
+    if compact in ("CCTV5+", "CCTV-5+", "CCTV5PLUS", "CCTV-5PLUS"):
+        return "CCTV-5+"
+    if s in ("CCTV-4 欧洲", "CCTV-4 美洲"):
+        return s
     match = re.fullmatch(r"(CCTV-(?:\d+|\d+\+))\s+.+", s)
     if match:
         return match.group(1)
@@ -61,7 +72,7 @@ def parse_playlist(path):
             current = {
                 "group": attrs.get("group-title", ""),
                 "title": title,
-                "name": re.sub(r"\s*\[[^\]]*\]\s*$", "", title).strip(),
+            "name": clean_channel_name(title),
             }
         elif line.startswith(("http://", "https://")) and current:
             current["url_line"] = line
@@ -98,7 +109,7 @@ def load_merged(out_dir, seed_path, order_path):
         if key in fresh or key in merged:
             continue
         merged[key] = {
-            "key": key, "group": entry["group"], "name": entry["title"],
+            "key": key, "group": entry["group"], "name": entry["name"],
             "url_line": entry["url_line"],
         }
     merged.update(fresh)

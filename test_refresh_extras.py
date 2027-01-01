@@ -1,5 +1,7 @@
+from collections import defaultdict
 import unittest
 
+import merge_tvbox
 import refresh_extras
 
 
@@ -41,6 +43,30 @@ class RefreshExtrasTest(unittest.TestCase):
         self.assertFalse(refresh_extras.is_acceptable(low))
         self.assertFalse(refresh_extras.is_acceptable(interlaced))
         self.assertFalse(refresh_extras.is_acceptable(slow))
+
+    def test_dynamic_names_are_cleaned_and_main_channels_excluded(self):
+        catalog, candidates = {}, defaultdict(list)
+        row = {
+            "source": "provider", "group": "组播线路",
+            "name": "CCTV-1 [1920x1080p|H264|4.2Mbps]",
+            "url": "http://example.test/cctv1.m3u8",
+        }
+        included = refresh_extras.add_classified(
+            catalog, candidates, {"CCTV-1"}, row, "provider", row["name"], row["url"],
+        )
+        self.assertFalse(included)
+        self.assertEqual(catalog, {})
+
+        row.update(name="地方测试台 [1920x1080p|H264|4.2Mbps]",
+                   url="http://example.test/local.m3u8")
+        included = refresh_extras.add_classified(
+            catalog, candidates, {"CCTV-1"}, row, "provider", row["name"], row["url"],
+        )
+        self.assertTrue(included)
+        key = merge_tvbox.channel_key("地方测试台")
+        self.assertIn(key, catalog)
+        self.assertEqual(catalog[key]["name"], "地方测试台")
+        self.assertEqual(len(candidates[key]), 1)
 
 
 if __name__ == "__main__":

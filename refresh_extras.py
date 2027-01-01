@@ -131,6 +131,7 @@ def add_classified(catalog, candidates, main_keys, row, src_kind, raw_name, url,
     if not classified:
         return False
     group, display = classified
+    display = merge_tvbox.clean_channel_name(display)
     key = merge_tvbox.channel_key(display)
     if key in main_keys:
         return False
@@ -151,7 +152,7 @@ def collect_catalog_and_candidates(out_dir, seed_path, original_path, feeds):
         if key in main_keys or key in catalog:
             continue
         catalog[key] = {
-            "key": key, "group": entry["group"], "name": entry["title"],
+            "key": key, "group": entry["group"], "name": entry["name"],
             "url": entry["url_line"].split("$", 1)[0].strip(),
         }
 

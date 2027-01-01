@@ -11,6 +11,13 @@ class MergeTvboxTest(unittest.TestCase):
         self.assertEqual(merge_tvbox.channel_key("CCTV-1"), "CCTV-1")
         self.assertEqual(merge_tvbox.channel_key("CCTV-5+ 体育赛事"), "CCTV-5+")
         self.assertEqual(merge_tvbox.channel_key("CCTV-4K 超高清"), "CCTV-4K")
+        self.assertEqual(merge_tvbox.channel_key("CCTV8K"), "CCTV-8K")
+        self.assertEqual(merge_tvbox.channel_key(
+            "CCTV-8K [1920x1080p|H264|25fps|4.21Mbps|445ms]"), "CCTV-8K")
+        self.assertEqual(merge_tvbox.channel_key("CCTV-4 欧洲"), "CCTV-4 欧洲")
+        self.assertEqual(merge_tvbox.channel_key("CCTV-4 美洲"), "CCTV-4 美洲")
+        self.assertNotEqual(merge_tvbox.channel_key("CCTV-4 欧洲"),
+                            merge_tvbox.channel_key("CCTV-4 中文国际"))
         self.assertEqual(merge_tvbox.channel_key("江苏卫视 4K"), "江苏卫视4K")
         self.assertEqual(merge_tvbox.channel_key("南国都市4K"), "南国都市")
 
@@ -42,7 +49,7 @@ class MergeTvboxTest(unittest.TestCase):
                 "http://legacy.test/old$IPTV源\n"
                 '#EXTINF:-1 group-title="4K专区",贵州卫视 4K\n'
                 "https://legacy.test/gz4k$IPTV源\n"
-                '#EXTINF:-1 group-title="卫视地方",上虞新闻综合\n'
+                '#EXTINF:-1 group-title="卫视地方",上虞新闻综合 [1920x1080p|H264]\n'
                 "http://legacy.test/shangyu$IPTV源\n",
                 encoding="utf-8",
             )

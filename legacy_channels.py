@@ -77,6 +77,8 @@ QUALITY_TAIL = re.compile(
 def clean_base(name):
     s = re.sub(r"\s+", " ", name).strip()
     s = QUALITY_TAIL.sub("", s).strip()
+    # 旧 TVBox 列表会在台名后附加 [1920x1080p|H264|...] 之类的实测信息。
+    s = re.sub(r"\s*\[[^\]]*\]\s*$", "", s).strip()
     s = re.sub(r"\s*[✔√]\s*原?\s*$", "", s).strip()
     return s
 
