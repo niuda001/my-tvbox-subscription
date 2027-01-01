@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Rebuild the supplemental TVBox channels from current public feeds.
+"""Collect and speed-test all supplemental TVBox channels on GitHub Actions.
 
-The old TVBox list was itself built from public feeds.  Keep its channel
-catalog (seed/extra_channels.m3u), collect fresh candidate URLs from every
-current feed (plus the old URL as a fallback candidate), decode and verify
-them live on GitHub Actions, then choose the fastest working line per channel.
+Targets come from the old TVBox channel set plus every channel name discovered
+in the original candidate pool and current public feeds. Candidate URLs are
+re-fetched from public feeds and original candidates, decoded, live-confirmed,
+filtered to 1080p-or-better progressive video, and ranked by download speed.
+Only channels with a verified qualifying line are published.
 """
 from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
 from collections import defaultdict
+import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -21,7 +23,14 @@ import legacy_channels
 import merge_tvbox
 
 
-EXTRA_SOURCES = (
+FEED_URLS = (
+    "https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8",
+    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8",
+    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_pay.m3u8",
+    "https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8",
+    "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
+    "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
     "https://raw.githubusercontent.com/zxb7500644/tv-source/main/output/all.m3u",
 )
 
@@ -41,17 +50,28 @@ def source_kind(origin):
     return "other"
 
 
-def load_catalog(path):
-    catalog = {}
-    for entry in merge_tvbox.parse_playlist(path):
-        key = merge_tvbox.channel_key(entry["name"])
-        if key in catalog:
+def load_main_keys(out_dir):
+    keys = set()
+    for filename in ("1080p.m3u", "4k.m3u"):
+        path = Path(out_dir) / filename
+        if not path.exists():
             continue
-        url = entry["url_line"].split("$", 1)[0].strip()
-        catalog[key] = {
-            "key": key, "group": entry["group"], "name": entry["title"], "url": url,
-        }
-    return catalog
+        for entry in merge_tvbox.parse_playlist(path):
+            keys.add(merge_tvbox.channel_key(entry["name"]))
+    return keys
+
+
+def is_acceptable(entry):
+    """Only progressive 1080p+ streams, and not slower than their bitrate."""
+    width = entry.get("w") or 0
+    height = entry.get("h") or 0
+    if width < 1920 or height < 1080 or entry.get("scan") != "p":
+        return False
+    speed = entry.get("download_mbps")
+    bitrate = entry.get("mbps")
+    if speed and bitrate and speed < bitrate:
+        return False
+    return True
 
 
 def sort_candidates(entries, group):
@@ -94,28 +114,55 @@ def add_candidate(candidates, catalog, key, raw_name, url, src_kind, logo=""):
     })
 
 
-def load_feeds(source_file, timeout):
-    urls = []
-    for line in Path(source_file).read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#"):
-            urls.append(line)
-    for url in EXTRA_SOURCES:
-        if url not in urls:
-            urls.append(url)
-    urls = list(dict.fromkeys(urls))
-
+def load_feeds(timeout):
     def load(url):
         return build.load_source(url, timeout), url
 
     with cf.ThreadPoolExecutor(max_workers=6) as executor:
-        return list(executor.map(load, urls))
+        return list(executor.map(load, FEED_URLS))
 
 
-def collect_candidates(catalog, feeds):
+def add_classified(catalog, candidates, main_keys, row, src_kind, raw_name, url, logo=""):
+    classified = None
+    try:
+        classified = legacy_channels.classify(row)
+    except Exception:
+        pass
+    if not classified:
+        return False
+    group, display = classified
+    key = merge_tvbox.channel_key(display)
+    if key in main_keys:
+        return False
+    if key not in catalog:
+        catalog[key] = {"key": key, "group": group, "name": display, "url": ""}
+    add_candidate(candidates, catalog, key, raw_name, url, src_kind, logo)
+    return True
+
+
+def collect_catalog_and_candidates(out_dir, seed_path, original_path, feeds):
+    main_keys = load_main_keys(out_dir)
+    catalog = {}
     candidates = defaultdict(list)
-    for key, info in catalog.items():
-        add_candidate(candidates, catalog, key, info["name"], info["url"], "legacy")
+
+    seed = merge_tvbox.parse_playlist(seed_path)
+    for entry in seed:
+        key = merge_tvbox.channel_key(entry["name"])
+        if key in main_keys or key in catalog:
+            continue
+        catalog[key] = {
+            "key": key, "group": entry["group"], "name": entry["title"],
+            "url": entry["url_line"].split("$", 1)[0].strip(),
+        }
+
+    original = json.loads(Path(original_path).read_text(encoding="utf-8"))
+    classified = 0
+    for row in original:
+        if add_classified(catalog, candidates, main_keys, row,
+                          row.get("source", "other"), row.get("name", ""),
+                          row.get("url", "")):
+            classified += 1
+
     for text, origin in feeds:
         if not text:
             continue
@@ -125,36 +172,37 @@ def collect_candidates(catalog, feeds):
                 "source": kind, "group": entry.get("group", ""),
                 "name": entry["name"], "url": entry["url"],
             }
-            try:
-                classified = legacy_channels.classify(row)
-            except Exception:
-                classified = None
-            if not classified:
-                continue
-            _, display = classified
-            key = merge_tvbox.channel_key(display)
-            if key in catalog:
-                add_candidate(candidates, catalog, key, entry["name"], entry["url"],
-                              kind, entry.get("logo", ""))
-    return candidates
+            if add_classified(catalog, candidates, main_keys, row, kind,
+                              entry["name"], entry["url"], entry.get("logo", "")):
+                classified += 1
+
+    for entry in seed:
+        key = merge_tvbox.channel_key(entry["name"])
+        if key in catalog:
+            add_candidate(candidates, catalog, key, entry["name"],
+                          entry["url_line"], "legacy")
+
+    print(f"  原候选 {len(original)} 条，分类命中 {classified} 条；"
+          f"目录 {len(catalog)} 个频道（已排除主流程 {len(main_keys)} 个）", flush=True)
+    return catalog, candidates
 
 
 def probe_candidates(candidates, workers, timeout):
     items = [item for entries in candidates.values() for item in entries]
     decoded = []
     print(f"  探测 {len(items)} 条补充候选（超时 {timeout:g}s）", flush=True)
-    with cf.ThreadPoolExecutor(max_workers=min(workers, 32)) as executor:
+    with cf.ThreadPoolExecutor(max_workers=min(workers, 40)) as executor:
         futures = [executor.submit(build.probe, item, timeout) for item in items]
         for index, future in enumerate(cf.as_completed(futures), 1):
             try:
                 result = future.result()
             except Exception:
-                continue
-            if result.get("tier") == "decoded":
+                result = None
+            if result and result.get("tier") == "decoded" and is_acceptable(result):
                 decoded.append(result)
-            if index % 100 == 0:
-                print(f"  {index}/{len(items)}，解出音视频 {len(decoded)}", flush=True)
-    print(f"  解出音视频 {len(decoded)}/{len(items)}", flush=True)
+            if index % 200 == 0:
+                print(f"  {index}/{len(items)}，符合 1080p+ 与速度要求 {len(decoded)}", flush=True)
+    print(f"  符合 1080p+ 与速度要求 {len(decoded)}/{len(items)}", flush=True)
     return decoded
 
 
@@ -214,31 +262,36 @@ def write_extras(path, catalog, picked):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--catalog", default="seed/extra_channels.m3u")
-    ap.add_argument("--sources", default="sources.txt")
     ap.add_argument("--out", default="output/extras.m3u")
+    ap.add_argument("--catalog", default="seed/extra_channels.m3u")
+    ap.add_argument("--original-candidates", default="seed/original_candidates.json")
     ap.add_argument("--workers", type=int, default=32)
     ap.add_argument("--timeout", type=float, default=5)
     args = ap.parse_args(argv)
     if min(args.workers, args.timeout) <= 0:
         ap.error("workers and timeout must be positive")
 
-    catalog = load_catalog(args.catalog)
-    print(f"[补充 1/3] 频道目录 {len(catalog)} 个，读取公开上游", flush=True)
-    feeds = load_feeds(args.sources, timeout=20)
-    candidates = collect_candidates(catalog, feeds)
-    covered = sum(1 for entries in candidates.values() if entries)
+    out_dir = Path(args.out).parent
+    print("[补充 1/4] 读取公开上游与原候选池", flush=True)
+    feeds = load_feeds(timeout=20)
+    catalog, candidates = collect_catalog_and_candidates(
+        out_dir, args.catalog, args.original_candidates, feeds,
+    )
     total = sum(len(entries) for entries in candidates.values())
-    print(f"  候选 {total} 条，覆盖 {covered}/{len(catalog)} 个补充频道", flush=True)
+    print(f"  候选 {total} 条，覆盖 {sum(1 for v in candidates.values() if v)}/"
+          f"{len(catalog)} 个补充频道", flush=True)
+
     decoded = probe_candidates(candidates, args.workers, args.timeout)
-    print("[补充 2/3] 连续分片复核并按速度选线", flush=True)
+    print("[补充 2/4] 连续分片复核并按下载速度选线", flush=True)
     picked = select_extras(catalog, decoded, args.workers, args.timeout)
     missing = [info["name"] for key, info in catalog.items() if key not in picked]
-    print(f"  通过验证 {len(picked)}/{len(catalog)}；未通过："
-          + ("、".join(missing) if missing else "无"), flush=True)
-    print("[补充 3/3] 写入补充频道列表", flush=True)
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    shown = "、".join(missing[:80]) + ("……" if len(missing) > 80 else "")
+    print(f"  直播确认通过 {len(picked)}/{len(catalog)}；未通过 {len(missing)} 个："
+          + (shown if shown else "无"), flush=True)
+    print("[补充 3/4] 写入补充频道列表", flush=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     write_extras(args.out, catalog, picked)
+    print("[补充 4/4] 完成", flush=True)
     return 0 if picked else 1
 
 

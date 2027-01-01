@@ -30,6 +30,18 @@ class RefreshExtrasTest(unittest.TestCase):
             ["uhd", "hd", "low"],
         )
 
+    def test_accepts_only_1080p_plus_progressive_with_speed(self):
+        good = {"w": 1920, "h": 1080, "scan": "p", "mbps": 4, "download_mbps": 6}
+        uhd = {"w": 3840, "h": 2160, "scan": "p", "mbps": 20, "download_mbps": 25}
+        low = {"w": 1280, "h": 720, "scan": "p", "mbps": 2, "download_mbps": 8}
+        interlaced = {"w": 1920, "h": 1080, "scan": "i", "mbps": 4, "download_mbps": 8}
+        slow = {"w": 1920, "h": 1080, "scan": "p", "mbps": 8, "download_mbps": 3}
+        self.assertTrue(refresh_extras.is_acceptable(good))
+        self.assertTrue(refresh_extras.is_acceptable(uhd))
+        self.assertFalse(refresh_extras.is_acceptable(low))
+        self.assertFalse(refresh_extras.is_acceptable(interlaced))
+        self.assertFalse(refresh_extras.is_acceptable(slow))
+
 
 if __name__ == "__main__":
     unittest.main()
