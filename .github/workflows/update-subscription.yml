@@ -31,10 +31,13 @@ jobs:
         run: python -m pip install --no-cache-dir -r requirements.txt
 
       - name: Test source guards and APTV output
-        run: python -m unittest -v test_source_guard test_aptv
+        run: python -m unittest -v test_source_guard test_aptv test_merge_tvbox
 
       - name: Build subscription playlists
         run: python -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
+
+      - name: Merge full TVBox subscription
+        run: python -u merge_tvbox.py
 
       - name: Commit updated playlists
         run: |
