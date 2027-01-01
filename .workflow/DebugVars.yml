@@ -10,13 +10,10 @@ stages:
     steps:
       - step: build@python
         name: dbg_vars
-        displayName: 检查克隆配置
+        displayName: 检查凭据文件
         pythonVersion: 3.9
         commands:
           - set +x
-          - echo "CLONE_USER=$AGILE_GITEE_GO_CLONE_USER"
-          - echo "SYS_PARAM_DIR=$SYSTEM_PARAMETER_RESULT_DIR"
-          - ls -la $SYSTEM_PARAMETER_RESULT_DIR 2>/dev/null | head -20
-          - ls -la $SYSTEM_FILE_PARAMETER_CACHE 2>/dev/null | head -20
-          - sed -E 's#(https?://[^:/]+:)[^@]+@#\1***@#g' .git/config
-          - env | grep -iE 'token|param|secret|clone' | cut -d= -f1
+          - ls -la /tmp/git-credentials-* 2>&1 | head -5
+          - git config --list --show-origin | grep -iE 'credential|extraheader|url|include' | head -20
+          - ls -la /tmp/ 2>&1 | head -20
