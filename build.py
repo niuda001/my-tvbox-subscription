@@ -458,18 +458,16 @@ def publish(args, picked, counts, checked, feeds):
     ordered = {ch: picked[ch] for ch in sorted(picked, key=lambda ch: (ORDER.get(ch, 99), ch))}
     all_items = [e for entries in ordered.values() for e in entries]
     lists = {
-        "cctv": [e for e in all_items if e["grp"].startswith("央视")],
-        "satellite": [e for e in all_items if e["grp"].startswith("卫视")],
         "4k": [e for e in all_items if is_uhd(e)],
         "1080p": [e for e in all_items if (e["w"], e["h"], e["scan"]) == (1920, 1080, "p")],
-        "best": [entries[0] for entries in ordered.values()],
-        "all": all_items,
     }
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    # 只发布 1080p 与 4K/8K 两份列表，其余旧产物清理掉
+    for stale in ("cctv.m3u", "satellite.m3u", "best.m3u", "all.m3u", "fongmi.m3u"):
+        (out / stale).unlink(missing_ok=True)
     for name, items in lists.items():
         emit(out / (name + ".m3u"), items, args.epg)
-    write_playlist(out / "fongmi.m3u", fongmi_rows(ordered), args.epg)
     report(out / "report.md", ordered, counts, checked, feeds)
 
 
