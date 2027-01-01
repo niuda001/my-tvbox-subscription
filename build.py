@@ -486,6 +486,46 @@ def emit(path, items, epg):
     write_playlist(path, rows, epg)
 
 
+APTV_EPG = "https://epg.aptv.app/pp.xml.gz,https://epg.aptv.app/xml"
+APTV_CHANNEL_IDS = {
+    "CCTV-5+": "CCTV5PLUS",
+    "CGTN 纪录": "CGTN纪录",
+    "河北卫视4K": "河北4K",
+}
+
+
+def aptv_channel_id(ch):
+    """把频道名映射为 APTV/EPG 使用的 tvg-id。"""
+    match = re.fullmatch(r"CCTV-(\d+)", ch)
+    if match:
+        return "CCTV" + match.group(1)
+    if ch in ("CCTV-4K", "CCTV-8K"):
+        return ch.replace("-", "")
+    return APTV_CHANNEL_IDS.get(ch, ch)
+
+
+def aptv_group(e):
+    return "4K/8K" if is_uhd(e) else e["grp"]
+
+
+def write_aptv_playlist(path, items):
+    """生成 APTV 专用 M3U：干净频道名、tvg-id/台标/分组和官方 EPG。"""
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(f'#EXTM3U x-tvg-url="{APTV_EPG}"\n')
+        f.write("#EXT-X-APP APTV\n")
+        f.write("#EXT-X-APTV-TYPE remote\n")
+        for e in items:
+            name = e["ch"]
+            tags = f'tvg-id="{aptv_channel_id(name)}" tvg-name="{name}"'
+            logo = e.get("logo", "")
+            if (logo.startswith(("http://", "https://")) and '"' not in logo
+                    and "\n" not in logo and "\r" not in logo):
+                tags += f' tvg-logo="{logo}"'
+            tags += f' group-title="{aptv_group(e)}"'
+            f.write(f"#EXTINF:-1 {tags},{name}\n{e['url']}\n")
+    print(f"  -> {path} ({len(items)} 条)")
+
+
 def report(path, picked, counts, checked, feeds):
     total = sum(map(len, picked.values()))
     missing = [ch for ch in CCTV_ORDER + [p + "卫视" for p in SAT] if ch not in picked]
@@ -526,17 +566,22 @@ def report(path, picked, counts, checked, feeds):
 def publish(args, picked, counts, checked, feeds):
     ordered = {ch: picked[ch] for ch in sorted(picked, key=lambda ch: (ORDER.get(ch, 99), ch))}
     all_items = [e for entries in ordered.values() for e in entries]
+    published = [
+        e for e in all_items
+        if is_uhd(e) or (e["w"], e["h"], e["scan"]) == (1920, 1080, "p")
+    ]
     lists = {
         "4k": [e for e in all_items if is_uhd(e)],
         "1080p": [e for e in all_items if (e["w"], e["h"], e["scan"]) == (1920, 1080, "p")],
     }
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    # 只发布 1080p 与 4K/8K 两份列表，其余旧产物清理掉
+    # 发布 1080p、4K/8K 两份 TVBox 列表，并另生成 APTV 专用列表；旧产物清理掉。
     for stale in ("cctv.m3u", "satellite.m3u", "best.m3u", "all.m3u", "fongmi.m3u"):
         (out / stale).unlink(missing_ok=True)
     for name, items in lists.items():
         emit(out / (name + ".m3u"), items, args.epg)
+    write_aptv_playlist(out / "aptv.m3u", published)
     report(out / "report.md", ordered, counts, checked, feeds)
 
 
