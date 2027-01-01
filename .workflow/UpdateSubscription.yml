@@ -2,9 +2,7 @@ version: "1.0"
 name: update-subscription
 displayName: 每日更新 TVBox 订阅
 
-# 定时触发：每天北京时间 06:00 与 18:00（cron 秒 分 时 日 月 周 年，仅支持一个表达式）
-# 06:00 北京时间 = 22:00 UTC 前一天；18:00 北京时间 = 10:00 UTC
-# 这里用每 12 小时一次：0 0 10,22 * * ?
+# 定时触发：每 12 小时一次（UTC 10:00 与 22:00 = 北京时间 18:00 与次日 06:00）
 triggers:
   schedule:
     - cron: '0 0 10,22 * * ?'
@@ -14,25 +12,24 @@ triggers:
         - main
 
 stages:
-  - stage:
-      name: build
-      displayName: 更新订阅
-      strategy: naturally
-      trigger: auto
-      steps:
-        - step: build@python
-          name: build_subscription
-          displayName: 检测并生成 1080p/4K 订阅
-          pythonVersion: 3.9
-          commands:
-            - pip3 install -i https://pypi.tuna.tsinghua.edu.cn/simple av==19.1.0
-            - python3 -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
-            - git config user.name "gitee-go[bot]"
-            - git config user.email "gitee-go[bot]@noreply.gitee.com"
-            - git add output
-            - git diff --staged --quiet || git commit -m "chore: update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
-            - git push
-          artifacts:
-            - name: BUILD_ARTIFACT
-              path:
-                - ./output
+  - name: build
+    displayName: 更新订阅
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: build@python
+        name: build_subscription
+        displayName: 检测并生成 1080p/4K 订阅
+        pythonVersion: 3.9
+        commands:
+          - pip3 install -i https://pypi.tuna.tsinghua.edu.cn/simple av==19.1.0
+          - python3 -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
+          - git config user.name "gitee-go[bot]"
+          - git config user.email "gitee-go[bot]@noreply.gitee.com"
+          - git add output
+          - git diff --staged --quiet || git commit -m "chore: update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
+          - git push
+        artifacts:
+          - name: BUILD_ARTIFACT
+            path:
+              - ./output
