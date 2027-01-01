@@ -27,4 +27,8 @@ stages:
           - git config user.email "gitee-go[bot]@noreply.gitee.com"
           - git add output
           - git diff --staged --quiet || git commit -m "update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
+          - set +x
+          - printf 'https://%s:%s@gitee.com\n' "$PUSH_USER" "$PUSH_PASS" > "$HOME/.git-credentials"
+          - git config --global credential.helper store
           - git push origin HEAD:main
+          - set -x
