@@ -10,9 +10,12 @@ stages:
     steps:
       - step: build@python
         name: dbg_vars
-        displayName: 打印变量长度
+        displayName: 打印环境信息
         pythonVersion: 3.9
         commands:
           - set +x
-          - echo "DBG_U=$(printf %s "${PUSH_USER}" | wc -c) DBG_P=$(printf %s "${PUSH_PASS}" | wc -c)"
-          - echo "DBG_ENV=$(env | grep -c '^PUSH_')"
+          - env | cut -d= -f1 | sort | tr '\n' ' '
+          - echo ""
+          - echo "GITEE_PARAMS=$GITEE_PARAMS"
+          - ls -la $HOME | head -30
+          - ls -la . | head -40
