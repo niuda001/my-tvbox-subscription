@@ -6,7 +6,7 @@
 
 ## TVBox 订阅地址（合并版，推荐只添加这 1 条）
 
-一个地址同时包含全部合格的 1080p 与 4K/8K 频道。
+一个地址同时包含主流程的央视、卫视、4K/8K 频道，以及从原有电视列表保留的地方和专题频道；每频道只保留 1 条，当前共 177 个频道（4K专区 6、央视频道 39、卫视地方 112、其他频道 20）。主流程的 63 个频道每日在 GitHub Actions 重新抓取和实测；补充频道为原有电视列表的实测快照，随统一文件一起发布。
 
 **gh-proxy 加速（国内推荐）**
 ```
@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/tvb
 - 只要 1080p：`https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/1080p.m3u`
 - 只要 4K / 8K：`https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/4k.m3u`
 
-TVBox 列表的 EPG 已内置在文件头（`https://epg.112114.xyz/eps.xml`），不用另外配置。
+合并版 `tvbox.m3u` 沿用原电视列表格式，EPG 在 TVBox 设置中单独配置；单独的 `1080p.m3u`、`4k.m3u` 文件头仍内置 EPG。
 
 ## APTV 订阅地址
 
@@ -43,6 +43,7 @@ https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/apt
 ## 自动更新
 
 - **云端**：GitHub Actions 工作流 `.github/workflows/update-subscription.yml`，每天北京时间 **07:00、19:00** 自动构建并提交（生成 `1080p.m3u`、`4k.m3u`、`tvbox.m3u`、`aptv.m3u` 和报告；时间安排在 Max4ev1r 约 06:27、18:27 更新之后），**电脑关机也会更新**。
+- **频道来源**：原有的 `live-hd.m3u` 是本地脚本从多个公开上游抓取、实测后合并出来的，不是单一上游。主要来源是 Supprise0901/TVBox_live、best-fan/iptv-sources、vbskycn/iptv、iptv-org/iptv、zxb7500644/tv-source 等；其中主流程已在 GitHub Actions 中直接抓取并每日重测，原列表独有的地方/专题频道以 `seed/extra_channels.m3u` 快照参与每日合并。
 - **优先快源**：Max4ev1r 每日实测的线路优先参与选择，通过本项目的直播校验后优先使用；失效或校验失败时自动回退到原有上游。
 - 构建前会过滤已确认的错台、付费占位页和畸形地址。
 - 若通过检测的频道不足 30 个，保留上次结果不覆盖。
