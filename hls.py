@@ -221,6 +221,8 @@ def inspect_segment(pl, timeout, *, verify_uhd=False):
                 info = None
             if info:
                 info["mbps"] = segment_bitrate(total, pl.duration)
+                if download_time > 0:
+                    info["download_mbps"] = round(len(sample) * 8 / download_time / 1_000_000, 2)
                 # 按分片跟随跳转后的主机挑选备线，避免多个入口共用同一出口。
                 info["media_host"] = urlsplit(getattr(response, "url", pl.segment)).hostname
                 if verify_uhd and total:
