@@ -14,17 +14,15 @@ https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/108
 https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/4k.m3u
 ```
 
-如果直连 GitHub 打不开，可换用下面的加速地址（内容相同）：
+如果直连 GitHub 打不开，可换用下面的 gh-proxy 加速地址（内容与 GitHub 同步）：
 
-**jsDelivr 加速（更新可能有几分钟缓存延迟）**
-```
-https://cdn.jsdelivr.net/gh/niuda001/my-tvbox-subscription@main/output/1080p.m3u
-https://cdn.jsdelivr.net/gh/niuda001/my-tvbox-subscription@main/output/4k.m3u
-```
-
-**gh-proxy 加速（第三方，备用）**
+**1080p 加速**
 ```
 https://gh-proxy.com/https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/1080p.m3u
+```
+
+**4K / 8K 加速**
+```
 https://gh-proxy.com/https://raw.githubusercontent.com/niuda001/my-tvbox-subscription/main/output/4k.m3u
 ```
 
