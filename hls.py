@@ -151,8 +151,11 @@ def decode(data, fmt):
             return None
         video = media.streams.video[0]
         audio = media.streams.audio[0]
-        video.cctx.thread_count = 1
-        audio.cctx.thread_count = 1
+        # PyAV 15 及更早用 codec_context；16+ 改为 cctx
+        vctx = getattr(video, "cctx", None) or video.codec_context
+        actx = getattr(audio, "cctx", None) or audio.codec_context
+        vctx.thread_count = 1
+        actx.thread_count = 1
         pictures = 0
         has_audio = False
         frame = None
@@ -175,10 +178,10 @@ def decode(data, fmt):
                 fps = round(float(rate), 2) if rate and 1 <= rate <= 240 else 0
                 return {
                     "w": frame.width, "h": frame.height, "fps": fps,
-                    "codec": video.cctx.name,
+                    "codec": vctx.name,
                     "scan": "i" if frame.interlaced_frame else "p",
                     "depth": frame.format.components[0].bits,
-                    "hdr": {18: "HLG", 16: "PQ"}.get(frame.color_trc, ""),
+                    "hdr": {18: "HLG", 16: "PQ"}.get(getattr(frame, "color_trc", None), ""),
                 }
     return None
 
