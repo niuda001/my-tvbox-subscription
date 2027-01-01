@@ -37,7 +37,7 @@ jobs:
         run: python -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
 
       - name: Re-collect and speed-test supplemental channels
-        run: python -u refresh_extras.py --out output/extras.m3u --workers 32 --timeout 5
+        run: python -u refresh_extras.py --out output/extras.m3u --workers 32 --timeout 8
 
       - name: Merge full TVBox subscription
         run: python -u merge_tvbox.py --seed output/extras.m3u

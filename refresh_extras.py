@@ -190,21 +190,12 @@ def collect_catalog_and_candidates(out_dir, seed_path, original_path, feeds):
 
 def probe_candidates(candidates, workers, timeout):
     items = [item for entries in candidates.values() for item in entries]
-    decoded = []
     print(f"  探测 {len(items)} 条补充候选（超时 {timeout:g}s）", flush=True)
-    with cf.ThreadPoolExecutor(max_workers=min(workers, 40)) as executor:
-        futures = [executor.submit(build.probe, item, timeout) for item in items]
-        for index, future in enumerate(cf.as_completed(futures), 1):
-            try:
-                result = future.result()
-            except Exception:
-                result = None
-            if result and result.get("tier") == "decoded" and is_acceptable(result):
-                decoded.append(result)
-            if index % 200 == 0:
-                print(f"  {index}/{len(items)}，符合 1080p+ 与速度要求 {len(decoded)}", flush=True)
-    print(f"  符合 1080p+ 与速度要求 {len(decoded)}/{len(items)}", flush=True)
-    return decoded
+    # 复用主流程的按主机分批探测，避免同一 CDN 瞬间收到几十个并发连接。
+    decoded, _ = build.probe_all(items, min(workers, 40), timeout)
+    accepted = [entry for entry in decoded if is_acceptable(entry)]
+    print(f"  符合 1080p+ 与速度要求 {len(accepted)}/{len(items)}", flush=True)
+    return accepted
 
 
 def confirm_choice(key, entry, timeout):
@@ -224,7 +215,7 @@ def select_extras(catalog, decoded, workers, timeout):
     }
     picked = {}
     rounds = 0
-    with cf.ThreadPoolExecutor(max_workers=min(workers, 24)) as executor:
+    with cf.ThreadPoolExecutor(max_workers=min(workers, 12)) as executor:
         while queues:
             rounds += 1
             batch = []
