@@ -160,6 +160,42 @@ EXCLUDED_HOSTS = {
     },
 }
 
+# 上游会把个别源标到错误的频道。下面只拦截“指定频道 + 指定地址”的组合，
+# 避免同一地址在正确频道下被误删。规则来自电视/播放器画面逐条复核。
+# 频道 "*" 表示所有频道。
+SOURCE_BLOCKLIST = (
+    ("*", re.compile(r"(?i)siauliairsavlt\.pw(?:/|$)"), "俄语付费提示页"),
+    ("*", re.compile(r"(?i)cdn5\.163189\.xyz/163189/ngds(?:$|[?#])"), "HLS 分片扩展名异常"),
+    ("CCTV-2", re.compile(r"(?i)^https?://p2\.bdstatic\.com/rtmp\.liveshow\.lss-user\.baidubce\.com/"), "实为 CCTV-1"),
+    ("CCTV-5", re.compile(r"(?i)(?:[?&]id=cctv5p(?:&|$)|(?:/|_)cctv5p(?:[._/-]|$))"), "实为 CCTV-5+"),
+    ("CCTV-8", re.compile(r"(?i)(?:[?&]id=cctv8k(?:&|$)|(?:/|_)cctv8k(?:[._/-]|$))"), "实为 CCTV-8K"),
+    ("CCTV-10", re.compile(r"(?i)^https?://221\.226\.51\.220:50081/newlive/live/hls/11/"), "实为 CCTV-11"),
+    ("CCTV-13", re.compile(r"(?i)^https?://118\.122\.144\.115:8888/newlive/live/hls/14/"), "实为 CCTV-14"),
+    ("CCTV-14", re.compile(r"(?i)^https?://221\.226\.51\.220:50081/newlive/live/hls/15/"), "实为 CCTV-15"),
+    ("CCTV-16", re.compile(r"(?i)^https?://219\.147\.245\.238:25480/newlive/live/hls/17/"), "实为 CCTV-17"),
+    ("CCTV-17", re.compile(r"(?i)^https?://113\.195\.172\.192:1808/hls/42/"), "实为 CCTV-16"),
+    ("CCTV-17", re.compile(r"(?i)^https?://36\.110\.54\.118:866/hls/18/"), "实为 CGTN 西语"),
+    ("东方卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/20/"), "实为陕西新闻资讯"),
+    ("山东卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/26/"), "实为北京卫视"),
+    ("广东卫视", re.compile(r"(?i)^https?://222\.90\.21\.30:9901/hls/22/"), "实为陕西银龄"),
+    ("陕西卫视", re.compile(r"(?i)G_SHANXI-HQ|(?:^|[/_.-])sxwshd(?:[._/-]|$)"), "实为山西卫视"),
+    ("新疆卫视", re.compile(r"(?i)218\.84\.12\.186:8001/hls/main/playlist\.m3u8"), "实为奎屯 KTTV-1"),
+    ("东南卫视", re.compile(r"(?i)^https?://101\.66\.(?:198\.104|199\.59):9901/tsfile/live/0137_1"), "实为东方卫视"),
+    ("东南卫视", re.compile(r"(?i)live\.zohi\.tv/video/s10001-fztv-3"), "实测为不可用提示页"),
+    ("河北卫视", re.compile(r"(?i)^https?://101\.66\.(?:195\.168|198\.104):9901/tsfile/live/0117_1"), "实为湖北卫视"),
+    ("厦门卫视", re.compile(r"(?i)^https?://120\.40\.39\.246:352/newlive/live/hls/28/"), "实为深圳卫视"),
+    ("欢笑剧场4K", re.compile(r"(?i)hxjchd"), "实为多彩文体 4K"),
+)
+
+
+def source_block_reason(ch, url):
+    """返回该地址在此频道下被拦截的原因；未命中则返回 None。"""
+    for channel, pattern, reason in SOURCE_BLOCKLIST:
+        if (channel == "*" or channel == ch) and pattern.search(url):
+            return reason
+    return None
+
+
 # 观看端验证过的主机。仍从当日上游获取播放地址，全部失效时再尝试其他主机。
 PREFERRED_HOSTS = {
     "CCTV-3": (
@@ -175,6 +211,7 @@ PREFERRED_HOSTS = {
 def collect(documents):
     # 先识别频道再去重，防止同一地址被上游的无关条目抢占。
     pool = {}
+    blocked = Counter()
     for text, origin in documents:
         if not text:
             continue
@@ -184,6 +221,13 @@ def collect(documents):
             ch, group = canon(e["name"])
             url = e["url"].split("$", 1)[0].strip()
             if not ch or not url.startswith(("https://", "http://")):
+                continue
+            # 同一地址被拼接多次的坏条目（例如上游把两个源用分号接在一起）。
+            if url.count("://") != 1:
+                continue
+            reason = source_block_reason(ch, url)
+            if reason:
+                blocked[ch] += 1
                 continue
             try:
                 parts = urlsplit(url)
@@ -203,6 +247,10 @@ def collect(documents):
                 continue
             e.update(url=url, ch=ch, grp=group, host=host)
             pool[url] = e
+    if blocked:
+        print("  已过滤已知错台/坏源：" + "、".join(
+            f"{ch}×{n}" for ch, n in sorted(blocked.items())
+        ), flush=True)
     return list(pool.values())
 
 
