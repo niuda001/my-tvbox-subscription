@@ -14,6 +14,8 @@ class SourceGuardTest(unittest.TestCase):
             "CGTN,http://x.siauliairsavlt.pw/iptv/9/index.m3u8",
             "CGTN,http://d029dcec.kazmazpaz.ru/iptv/xxx/830/index.m3u8",
             "CGTN,http://good.test/cgtn.m3u8",
+            "CCTV-14,https://event.pull.hebtv.com/jishi/cp2.m3u8",
+            "CCTV-14,http://good.test/cctv14.m3u8",
             "CCTV-8,http://bad.test/gslb/zbdq5.m3u8?id=cctv8k",
             "CCTV-8,http://good.test/cctv8hd.m3u8",
             "CCTV-8K,http://good.test/cctv8k.m3u8",
@@ -50,6 +52,7 @@ class SourceGuardTest(unittest.TestCase):
 
         self.assertEqual(urls["CCTV-4"], {"http://good.test/cctv4.m3u8"})
         self.assertEqual(urls["CGTN"], {"http://good.test/cgtn.m3u8"})
+        self.assertEqual(urls["CCTV-14"], {"http://good.test/cctv14.m3u8"})
         self.assertEqual(urls["CCTV-8"], {"http://good.test/cctv8hd.m3u8"})
         self.assertIn("http://good.test/cctv8k.m3u8", urls["CCTV-8K"])
         self.assertEqual(urls["中国教育1"], {"http://good.test/cetv1.m3u8"})

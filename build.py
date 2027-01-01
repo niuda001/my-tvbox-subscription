@@ -182,6 +182,7 @@ SOURCE_BLOCKLIST = (
     ("CCTV-10", re.compile(r"(?i)^https?://221\.226\.51\.220:50081/newlive/live/hls/11/"), "实为 CCTV-11"),
     ("CCTV-13", re.compile(r"(?i)^https?://118\.122\.144\.115:8888/newlive/live/hls/14/"), "实为 CCTV-14"),
     ("CCTV-14", re.compile(r"(?i)^https?://221\.226\.51\.220:50081/newlive/live/hls/15/"), "实为 CCTV-15"),
+    ("CCTV-14", re.compile(r"(?i)^https?://event\.pull\.hebtv\.com/jishi/cp2\.m3u8(?:$|[?#])"), "TVU 测试画面，非 CCTV-14"),
     ("CCTV-16", re.compile(r"(?i)^https?://219\.147\.245\.238:25480/newlive/live/hls/17/"), "实为 CCTV-17"),
     ("CCTV-17", re.compile(r"(?i)^https?://113\.195\.172\.192:1808/hls/42/"), "实为 CCTV-16"),
     ("CCTV-17", re.compile(r"(?i)^https?://36\.110\.54\.118:866/hls/18/"), "实为 CGTN 西语"),
