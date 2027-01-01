@@ -1,0 +1,28 @@
+# 上游直播源清单（一行一个地址）
+# GitHub 原始文件优先直连，失败时尝试镜像。重复的播放地址只探测一次。
+
+# 每日自动构建，央视/卫视分开，条目自带 response-time（最稳）
+https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8
+https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8
+https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_pay.m3u8
+https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8
+
+# IPv4
+https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u
+
+# 高频 Live Update，4K 源主要来源
+https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/others.txt
+https://raw.githubusercontent.com/CCSH/IPTV/main/live_lite.m3u
+
+# 央视、卫视和超高清补充
+https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt
+https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u
+https://raw.githubusercontent.com/akiralereal/iptv/main/IPTV.m3u
+https://gitee.com/gly358617629/iptv/raw/master/IPTV.txt
+https://raw.githubusercontent.com/jiandantv/IPTV2026/main/live_lite.m3u
+
+# iptv-org 全球库
+https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u
+
+# 人工维护，2~3 天一更
+https://myernestlu.github.io/zby.txt
