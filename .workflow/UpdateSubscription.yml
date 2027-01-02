@@ -14,23 +14,50 @@ stages:
   strategy: naturally
   trigger: auto
   steps:
-  - step: build@python
+  - step: build@custom
     name: build_subscription
     displayName: 国内网络实测并生成 1080p/4K 订阅
-    pythonVersion: "3.12"
     commands:
-    - python3 -V
-    - python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
-    - python3 -u -m unittest -v test_source_guard test_aptv test_merge_tvbox test_refresh_extras test_speed_filter
-    - python3 -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
-    - python3 -u refresh_extras.py --out output/extras.m3u --workers 32 --timeout 8
-    - python3 -u merge_tvbox.py --seed output/extras.m3u
-    - "git config user.name \"gitee-go[bot]\""
-    - "git config user.email \"gitee-go[bot]@noreply.gitee.com\""
-    - git add output
-    - git diff --staged --quiet || git commit -m "update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
-    - set +x
-    - "printf 'https://%s:%s@gitee.com\\n' \"${PUSH_USER}\" \"${PUSH_PASS}\" > \"$HOME/.git-credentials\""
-    - git config --global credential.helper store
-    - git push origin HEAD:main
+    - |
+      set -e
+      echo "===== 0. 构建环境 ====="
+      uname -a
+      cat /etc/os-release 2>/dev/null | head -3 || true
+      command -v git curl tar sha256sum || true
+      if ! command -v curl >/dev/null 2>&1; then
+        echo "安装 curl..."
+        apt-get update -qq
+        apt-get install -y -qq curl ca-certificates
+      fi
+      echo "===== 1. 安装 Python 3.12 ====="
+      curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 -o /tmp/py312.tar.gz "https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone/20261003/cpython-3.12.15%2B20261003-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+      sha256sum /tmp/py312.tar.gz
+      mkdir -p "$HOME/py312"
+      tar -xzf /tmp/py312.tar.gz -C "$HOME/py312"
+      PY="$HOME/py312/python/bin/python3"
+      "$PY" -V
+      echo "===== 2. 安装依赖 ====="
+      "$PY" -m pip install --disable-pip-version-check -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+      echo "===== 3. 运行单元测试 ====="
+      "$PY" -u -m unittest -v test_source_guard test_aptv test_merge_tvbox test_refresh_extras test_speed_filter
+      echo "===== 4. 国内网络实测并生成 1080p/4K 订阅 ====="
+      "$PY" -u build.py --out output --per 1 --workers 40 --timeout 5 --min-channels 30
+      echo "===== 5. 刷新备用源 ====="
+      "$PY" -u refresh_extras.py --out output/extras.m3u --workers 32 --timeout 8
+      echo "===== 6. 合并订阅 ====="
+      "$PY" -u merge_tvbox.py --seed output/extras.m3u
+      echo "===== 7. 提交并推送 ====="
+      git config user.name "gitee-go[bot]"
+      git config user.email "gitee-go[bot]@noreply.gitee.com"
+      git add output
+      if git diff --staged --quiet; then
+        echo "输出没有变化，跳过提交"
+      else
+        git commit -m "update tvbox subscription $(date -u '+%Y-%m-%d %H:%M') UTC"
+      fi
+      if [ -n "${PUSH_USER:-}" ] && [ -n "${PUSH_PASS:-}" ]; then
+        printf 'https://%s:%s@gitee.com\n' "$PUSH_USER" "$PUSH_PASS" > "$HOME/.git-credentials"
+        git config --global credential.helper store
+      fi
+      git push origin HEAD:main
 notify: []
