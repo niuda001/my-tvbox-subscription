@@ -24,13 +24,8 @@ from urllib.parse import urlsplit
 
 import hls
 
-# 下载速度至少要是码率的这个倍数，才发布；否则播放时容易卡顿。
-# 1.5 倍表示留出 50% 的缓冲余量。
-SPEED_HEADROOM = 1.5
 # 实测在电视上播放卡顿的频道：即使云端测速通过也直接过滤，不再发布。
-LAGGY_CHANNELS = frozenset({"CCTV-4K", "河北卫视4K"})
-# 因为速度不达标而被剔除的候选，写入日志便于核对（仅本次进程内有效）。
-SPEED_REJECTED = []
+LAGGY_CHANNELS = frozenset({"CCTV-4K", "河北卫视4K", "广东卫视4K"})
 
 ATTR = re.compile(r"([\w-]+)=\"([^\"]*)\"")
 TAIL = re.compile(r"\s*[\[(（【][^\])）】]*[\]）】]|\s*-\s*(sdr|hdr|hevc|h264|h265|2160p?)\b.*$", re.I)
@@ -362,13 +357,6 @@ def confirm_live(entry, timeout):
         info = hls.inspect_segment(current, timeout, verify_uhd=is_uhd(entry))
         if any(info[k] != entry[k] for k in ("w", "h", "scan")):
             return None
-        if info.get("slow") or not has_enough_speed(info):
-            SPEED_REJECTED.append({
-                "ch": entry.get("ch"), "url": entry["url"],
-                "h": info.get("h"), "mbps": info.get("mbps"),
-                "download_mbps": info.get("download_mbps"),
-            })
-            return None
         return dict(entry, **info, tier="ok")
     except (OSError, ValueError, HTTPException, EOFError, OverflowError):
         pass
@@ -377,15 +365,6 @@ def confirm_live(entry, timeout):
 
 def is_uhd(e):
     return e["w"] >= 3840 and e["h"] >= 2160
-
-
-def has_enough_speed(entry):
-    """下载速度必须达到码率的 SPEED_HEADROOM 倍，未知码率时按通过处理。"""
-    speed = entry.get("download_mbps") or 0
-    bitrate = entry.get("mbps") or 0
-    if not speed or not bitrate:
-        return True
-    return speed >= bitrate * SPEED_HEADROOM
 
 
 def classify(entry):
@@ -646,12 +625,6 @@ def main():
     decoded, counts = probe_all(pool, args.workers, args.timeout)
     print("[3/4] 复核直播分片，按画质补位", flush=True)
     picked, checked = select_live(decoded, args.per, args.workers, args.timeout)
-    if SPEED_REJECTED:
-        names = "、".join(
-            f'{r["ch"]}({r["mbps"] or 0:g}→{r["download_mbps"] or 0:g}Mbps)'
-            for r in SPEED_REJECTED
-        )
-        print(f"  速度不达标已过滤 {len(SPEED_REJECTED)} 条：{names}", flush=True)
     if len(picked) < args.min_channels:
         print(f"仅 {len(picked)} 个频道通过检测，保留原有输出。", file=sys.stderr)
         return 1

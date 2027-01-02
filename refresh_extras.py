@@ -67,14 +67,14 @@ def is_blocked_key(key):
 
 
 def is_acceptable(entry):
-    """Only progressive 1080p+ streams, with enough speed margin over bitrate."""
+    """Only progressive 1080p+ streams, and not slower than their bitrate."""
     width = entry.get("w") or 0
     height = entry.get("h") or 0
     if width < 1920 or height < 1080 or entry.get("scan") != "p":
         return False
     speed = entry.get("download_mbps")
     bitrate = entry.get("mbps")
-    if speed and bitrate and speed < bitrate * build.SPEED_HEADROOM:
+    if speed and bitrate and speed < bitrate:
         return False
     return True
 
