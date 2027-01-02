@@ -1,117 +1,131 @@
 #EXTM3U
-#EXTINF:-1 group-title="央视频道",CCTV-老故事
-http://107.150.60.122/live/cwjd.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-世界地理
-http://192.151.150.154/live/sjdl.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-卫生健康
-http://38.75.136.137:98/gslb/dsdqpub/wsjk.m3u8?auth=testpub$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-中国天气
-http://198.204.228.26/live/zgqx.m3u8$GitHub
+#EXTINF:-1 group-title="4K专区",贵州卫视 4K
+https://gc6b9g2jvpee.gzstv.com/live/20261203zbtest_4K.m3u8$GitHub
 #EXTINF:-1 group-title="央视频道",CCTV-央视台球
-http://107.150.60.122/live/ystq.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-风云足球
-http://38.75.136.137:98/gslb/dsdqbv/fyzq.m3u8?auth=test20251009$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-高尔夫网球
-http://63.141.230.178:82/gslb/zbdq5.m3u8?id=gefwq$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-风云剧场
-http://198.204.228.26/live/fyjc.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-怀旧剧场
-http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hjjc$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-第一剧场
-http://192.151.150.154/live/dyjc.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-风云音乐
-http://38.75.136.137:98/gslb/dsdqbv/fyyy.m3u8?auth=test20251009$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-文化精品
-http://107.150.60.122/live/ysjp.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-女性时尚
-http://38.75.136.137:98/gslb/dsdqpub/nxss.m3u8?auth=testpub$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-电视指南
-http://107.150.60.122/live/dszn.m3u8$GitHub
-#EXTINF:-1 group-title="央视频道",CCTV-兵器科技
-http://63.141.230.178:82/gslb/zbdq5.m3u8?id=gfjs$GitHub
+http://122.141.60.94:8888/tsfile/live/1035_1.m3u8?key=txiptv&playlive=1&authid=0$GitHub
 #EXTINF:-1 group-title="央视频道",CGTN 法语
 http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8$GitHub
 #EXTINF:-1 group-title="央视频道",CGTN 西语
 https://0472.org/hls/cgtnx.m3u8$GitHub
-#EXTINF:-1 group-title="卫视地方",海峡卫视
-http://r.jdshipin.com/WtYt3$GitHub
 #EXTINF:-1 group-title="卫视地方",农林卫视
-http://38.75.136.137:98/gslb/dsdqpub/snnl.m3u8?auth=testpub$GitHub
+http://107.150.60.122/live/snnl.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",康巴卫视
+http://110.185.237.164:8888/hls/30/index.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",河南·梨园频道
-https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=975c2c42fbaf3474e5b5da406653f22d&wsTime=1772510349$GitHub
+https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=28d2b6fafd3f59bcf3b2acb9ab7e64d6&wsTime=1798880659$GitHub
 #EXTINF:-1 group-title="卫视地方",河南·文物宝库
-https://dxtx.hntv.tv/live/wwbk.m3u8?txSecret=317b89626134fd6bea6e129455b5ff18&txTime=7C4C635C&wsSecret=f050547ec612ec59e9f06db02ab3d458&wsTime=1798740262$GitHub
+https://dxtx.hntv.tv/live/wwbk.m3u8?txSecret=317b89626134fd6bea6e129455b5ff18&txTime=7C4C635C&wsSecret=c28fe8aa3e3117167517f2adbeffd4d7&wsTime=1798880659$GitHub
+#EXTINF:-1 group-title="卫视地方",镇江新闻综合
+http://cm-wshls.homecdn.com/live/2aa50.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",万州三峡移民
+http://123.146.162.24:8017/c2F0hmi/1000/live.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",上虞新商都
+http://l.cztvcloud.com/channels/lantian/SXshangyu3/720p.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",上虞新闻综合
 http://l.cztvcloud.com/channels/lantian/SXshangyu1/720p.m3u8?zzhed$GitHub
+#EXTINF:-1 group-title="卫视地方",乐至综合
+http://175.155.106.72:89/live1/live1.m3u8?zsicd$GitHub
 #EXTINF:-1 group-title="卫视地方",云霄综合
 http://live.zzyxxw.com:85/live/xwzh.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",亳州农村
-http://zbbf2.ahbztv.com/live/418.m3u8$GitHub
+http://zbbf2.ahbztv.com/live/418.m3u8?zanhd$GitHub
 #EXTINF:-1 group-title="卫视地方",兴隆综合
 https://jwcdnqx.hebyun.com.cn/live/xlzh/1500k/tzwj_video.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",古县综合
+https://l2fpdktp.live.sxmty.com/live/hls/e4c3b363cc4549788e2d983f403e07db/d99ce1eb686e41b9afc888110bd95aa7.m3u8?zshanxd$GitHub
 #EXTINF:-1 group-title="卫视地方",名山综合
 https://m3u8channel-bx.yunxya.com/nmip-media/channellive/channel104666/playlist.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",四川科教
 http://182.150.115.21:8030/pcgacg/pcgacg_0.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",天祝综合
+https://play.kankanlive.com/live/1656487214793905.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",夹江新闻综合
+http://tvfile.jjrm.org.cn/nmip-media/channellive/channel106282/playlist.m3u8?zsicd$GitHub
 #EXTINF:-1 group-title="卫视地方",广德生活
 https://live.gdtv.ah.cn/live/newsTV.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",张掖新闻综合
+https://play.kankanlive.com/live/1720583434627241.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",怀仁综合
+https://1yp7hc5p.live.sxmty.com/live/hls/bff8529922344209985b6e49baa9555a/efa2543628fc4a7ea93d3d6c975f77dc-1.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",新野综合
+http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",旺苍新闻综合
+http://channel.wcrmt.cn:80/nmip-media/channellive/channel105268/playlist.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",来宾综合
+http://zb.gxlbamc.com:1935/live/lbzh.stream/playlist.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",松潘新闻综合
 http://live.spccmc.com:90/live/spxwzh.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",松阳综合
+http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",永城综合
+http://tvpull.dxhmt.cn:9081/tv/11481-1.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",清河经济综艺
 https://jwcdnqx.hebyun.com.cn/live/qinghe1/1500k/tzwj_video.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",滦平新闻
 http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",滨海新闻综合
+http://traffic.jbh.tjbh.com/live/bhtv10/playlist.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",璧山综合
+http://222.179.42.129:8181/hls1.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",祁门综合
 http://zbbf2.ahbztv.com/live/416.m3u8?zanhd$GitHub
 #EXTINF:-1 group-title="卫视地方",苏州社会经济
 https://live-auth.51kandianshi.com/szgd/csztv2.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",荥经综合
 https://m3u8channel-yj.yunxya.com/nmip-media/channellive/channel101140/playlist.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",荥阳综合
+http://tvpull.dxhmt.cn:9081/tv/10182-1.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",诸暨新闻综合
+http://l.cztvcloud.com/channels/lantian/SXzhuji3/720p.m3u8?zzhed$GitHub
 #EXTINF:-1 group-title="卫视地方",邯郸科技教育
 https://jwcdnqx.hebyun.com.cn/live/hdkj/1500k/tzwj_video.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",金川新闻综合
 http://139.203.180.9:90/live/zhxw.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",镇江二套社会民生
+http://zjtv-wshls.homecdn.com/live/2aa16.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",雅安新闻综合
 https://play.yunxya.com/channellive/xinwen.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",青川综合
 http://qcfile.qcrmt.com/nmip-media/channellive/channel100933/playlist.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",青田电视台
+http://l.cztvcloud.com/channels/lantian/SXqingtian1/720p.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",奎屯汉语
 http://218.84.12.186:8001/hls/main/playlist.m3u8?zxinjd$GitHub
 #EXTINF:-1 group-title="卫视地方",河南·武术世界
 https://dxtx.hntv.tv/live/wssj.m3u8?txSecret=c38b4d31ba4c45c6babb5c47132123e3&txTime=7ABB976A&wsSecret=3b9998f2392989479669c57dbc4eccb2&wsTime=1798740262$GitHub
+#EXTINF:-1 group-title="卫视地方",陕西新闻资讯
+http://222.90.21.30:9901/hls/20/index.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",固镇综合
 http://www.guzhenm.com:7001/hls/hd-live.m3u8$GitHub
 #EXTINF:-1 group-title="其他频道",CHC动作电影
-http://63.141.230.178:82/gslb/zbdq5.m3u8?id=chcdz$GitHub
+http://198.204.228.26/live/chcdz.m3u8$GitHub
 #EXTINF:-1 group-title="其他频道",CHC影迷电影
-http://38.75.136.137:98/gslb/dsdqpub/chchd.m3u8?auth=testpub$GitHub
-#EXTINF:-1 group-title="其他频道",多彩文体4K
-http://107.150.60.122/live/hxjchd.m3u8$GitHub
+http://198.204.228.26/live/chchd.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",河南·武术频道
-https://dxtx.hntv.tv/live/wssj.m3u8?txSecret=c38b4d31ba4c45c6babb5c47132123e3&txTime=7ABB976A&wsSecret=3b9998f2392989479669c57dbc4eccb2&wsTime=1798740262$GitHub
+https://dxtx.hntv.tv/live/wssj.m3u8?txSecret=c38b4d31ba4c45c6babb5c47132123e3&txTime=7ABB976A&wsSecret=096c7ec3dbec38d1bc6b1fae9a3baffd&wsTime=1798880659$GitHub
 #EXTINF:-1 group-title="卫视地方",内蒙古卫视
 http://8.138.7.223/so/tool/live/20261205082241_00014.m3u8$GitHub
 #EXTINF:-1 group-title="央视频道",CGTN 阿语
 https://0472.org/hls/cgtna.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",福州少儿
 http://live.zohi.tv/video/s10001-fztv-4/index.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",上虞文化影院
+http://l.cztvcloud.com/channels/lantian/SXshangyu2/720p.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",井研综合
 http://tvfile.jyrmt.cn/nmip-media/channellive/channel104452/playlist.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",嘉兴新闻综合
 http://tvfile.jyrmt.cn:80/nmip-media/channellive/channel104452/playlist.m3u8$GitHub
+#EXTINF:-1 group-title="卫视地方",嘉峪关综合
+http://play.kankanlive.com/live/1720583434627241.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",固镇新闻
 http://www.guzhenm.com:7001/hls/hd-live.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",福州生活
 http://live.zohi.tv:80/video/s10001-fztv-3/index.m3u8$GitHub
-#EXTINF:-1 group-title="卫视地方",象山综合
-http://play-sh13.quklive.com/live/1702360350551252.m3u8?auth_key=2037107484-800189c57a5a44d3b823b60cf84f6756-0-a6f6828a62d5c167cff5e68735fa0d39$GitHub
 #EXTINF:-1 group-title="其他频道",CHC家庭影院
-http://63.141.230.178:82/gslb/zbdq5.m3u8?id=chcjt$GitHub
+http://61.162.52.6:8088/newlive/live/hls/60/live.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",任丘综合
 https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8$GitHub
-#EXTINF:-1 group-title="卫视地方",苏州新闻综合
-https://live-auth.51kandianshi.com/szgd/csztv1.m3u8$GitHub
-#EXTINF:-1 group-title="卫视地方",邯郸公共频道
+#EXTINF:-1 group-title="卫视地方",邯郸公共
 https://jwcdnqx.hebyun.com.cn/live/hdgg/1500k/tzwj_video.m3u8$GitHub
 #EXTINF:-1 group-title="卫视地方",邯郸新闻
 https://jwcdnqx.hebyun.com.cn/live/hdxwzh/1500k/tzwj_video.m3u8$GitHub
