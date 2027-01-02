@@ -1,13 +1,11 @@
 #EXTM3U x-tvg-url="https://epg.112114.xyz/eps.xml"
-#EXTINF:-1 tvg-name="CCTV-4K" tvg-logo="https://gitee.com/suxuang/logo/raw/master/mylogo/CCTV4K.png" group-title="央视4K",CCTV-4K [3840x2160p|HEVC|50fps|10bit|HLG|25.19Mbps|5141ms|缓冲风险]
-http://vip1.xinketongxun.fun:8082/tsfile/live/1026_1.m3u8
-#EXTINF:-1 tvg-name="江苏卫视4K" group-title="卫视4K",江苏卫视4K [3840x2160p|H264|25fps|2.71Mbps|4665ms]
+#EXTINF:-1 tvg-name="江苏卫视4K" group-title="卫视4K",江苏卫视4K [3840x2160p|H264|25fps|6.67Mbps|4231ms]
 http://8.138.7.223/tv/jsws4k.php
-#EXTINF:-1 tvg-name="河北卫视4K" tvg-logo="https://cdn.jsdelivr.net/gh/fanmingming/live@main/tv/%E6%B2%B3%E5%8C%97%E5%8D%AB%E8%A7%86.png" group-title="卫视4K",河北卫视4K [3840x2160p|H264|25fps|7.67Mbps|4195ms]
+#EXTINF:-1 tvg-name="河北卫视4K" tvg-logo="https://cdn.jsdelivr.net/gh/fanmingming/live@main/tv/%E6%B2%B3%E5%8C%97%E5%8D%AB%E8%A7%86.png" group-title="卫视4K",河北卫视4K [3840x2160p|H264|25fps|7.67Mbps|5282ms]
 https://event.pull.hebtv.com/live/live101.m3u8
-#EXTINF:-1 tvg-name="浙江卫视4K" group-title="卫视4K",浙江卫视4K [3840x2160p|HEVC|50fps|7.44Mbps|1198ms]
+#EXTINF:-1 tvg-name="浙江卫视4K" group-title="卫视4K",浙江卫视4K [3840x2160p|HEVC|50fps|7.31Mbps|2528ms]
 https://ali-xwl.cztv.com/live/channel4k2160p.m3u8
-#EXTINF:-1 tvg-name="深圳卫视4K" group-title="卫视4K",深圳卫视4K [3840x2160p|H264|25fps|5.63Mbps|4382ms]
+#EXTINF:-1 tvg-name="深圳卫视4K" group-title="卫视4K",深圳卫视4K [3840x2160p|H264|25fps|5.37Mbps|5765ms]
 http://livepull-tcyzb.sztv.com.cn/4KBack.m3u8
-#EXTINF:-1 tvg-name="苏州4K" group-title="卫视4K",苏州4K [3840x2160p|H264|25fps|9.83Mbps|5015ms]
-http://8.138.7.223/so/tool/live/20261205081440_00026.m3u8
+#EXTINF:-1 tvg-name="苏州4K" tvg-logo="https://gitee.com/suxuang/logo/raw/master/mylogo/苏州4K.png" group-title="卫视4K",苏州4K [3840x2160p|H264|25fps|10.52Mbps|5690ms]
+https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8
