@@ -225,8 +225,9 @@ def inspect_segment(pl, timeout, *, verify_uhd=False):
                     info["download_mbps"] = round(len(sample) * 8 / download_time / 1_000_000, 2)
                 # 按分片跟随跳转后的主机挑选备线，避免多个入口共用同一出口。
                 info["media_host"] = urlsplit(getattr(response, "url", pl.segment)).hostname
-                if verify_uhd and total:
+                if total:
                     # 只比较响应体的传输耗时与这部分数据对应的播放时长。
+                    # 对 4K 和普通频道都判断，避免“标清画质但下载跟不上码率”的卡顿。
                     info["slow"] = download_time > pl.duration * len(sample) / total
                 return info
             if complete:

@@ -34,15 +34,19 @@ class RefreshExtrasTest(unittest.TestCase):
 
     def test_accepts_only_1080p_plus_progressive_with_speed(self):
         good = {"w": 1920, "h": 1080, "scan": "p", "mbps": 4, "download_mbps": 6}
-        uhd = {"w": 3840, "h": 2160, "scan": "p", "mbps": 20, "download_mbps": 25}
+        uhd = {"w": 3840, "h": 2160, "scan": "p", "mbps": 20, "download_mbps": 30}
         low = {"w": 1280, "h": 720, "scan": "p", "mbps": 2, "download_mbps": 8}
         interlaced = {"w": 1920, "h": 1080, "scan": "i", "mbps": 4, "download_mbps": 8}
         slow = {"w": 1920, "h": 1080, "scan": "p", "mbps": 8, "download_mbps": 3}
+        borderline = {"w": 1920, "h": 1080, "scan": "p", "mbps": 8, "download_mbps": 10}
+        fast = {"w": 1920, "h": 1080, "scan": "p", "mbps": 8, "download_mbps": 12}
         self.assertTrue(refresh_extras.is_acceptable(good))
         self.assertTrue(refresh_extras.is_acceptable(uhd))
         self.assertFalse(refresh_extras.is_acceptable(low))
         self.assertFalse(refresh_extras.is_acceptable(interlaced))
         self.assertFalse(refresh_extras.is_acceptable(slow))
+        self.assertFalse(refresh_extras.is_acceptable(borderline))
+        self.assertTrue(refresh_extras.is_acceptable(fast))
 
     def test_dynamic_names_are_cleaned_and_main_channels_excluded(self):
         catalog, candidates = {}, defaultdict(list)

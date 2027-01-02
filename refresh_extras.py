@@ -62,14 +62,14 @@ def load_main_keys(out_dir):
 
 
 def is_acceptable(entry):
-    """Only progressive 1080p+ streams, and not slower than their bitrate."""
+    """Only progressive 1080p+ streams, with enough speed margin over bitrate."""
     width = entry.get("w") or 0
     height = entry.get("h") or 0
     if width < 1920 or height < 1080 or entry.get("scan") != "p":
         return False
     speed = entry.get("download_mbps")
     bitrate = entry.get("mbps")
-    if speed and bitrate and speed < bitrate:
+    if speed and bitrate and speed < bitrate * build.SPEED_HEADROOM:
         return False
     return True
 

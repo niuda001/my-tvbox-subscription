@@ -24,6 +24,12 @@ from urllib.parse import urlsplit
 
 import hls
 
+# 下载速度至少要是码率的这个倍数，才发布；否则播放时容易卡顿。
+# 1.5 倍表示留出 50% 的缓冲余量。
+SPEED_HEADROOM = 1.5
+# 因为速度不达标而被剔除的候选，写入日志便于核对（仅本次进程内有效）。
+SPEED_REJECTED = []
+
 ATTR = re.compile(r"([\w-]+)=\"([^\"]*)\"")
 TAIL = re.compile(r"\s*[\[(（【][^\])）】]*[\]）】]|\s*-\s*(sdr|hdr|hevc|h264|h265|2160p?)\b.*$", re.I)
 MIRRORS = ("{u}", "https://gh-proxy.com/{u}", "https://gh.bravetimes.cn/{u}", "https://ghfast.top/{u}")
@@ -354,6 +360,13 @@ def confirm_live(entry, timeout):
         info = hls.inspect_segment(current, timeout, verify_uhd=is_uhd(entry))
         if any(info[k] != entry[k] for k in ("w", "h", "scan")):
             return None
+        if info.get("slow") or not has_enough_speed(info):
+            SPEED_REJECTED.append({
+                "ch": entry.get("ch"), "url": entry["url"],
+                "h": info.get("h"), "mbps": info.get("mbps"),
+                "download_mbps": info.get("download_mbps"),
+            })
+            return None
         return dict(entry, **info, tier="ok")
     except (OSError, ValueError, HTTPException, EOFError, OverflowError):
         pass
@@ -362,6 +375,15 @@ def confirm_live(entry, timeout):
 
 def is_uhd(e):
     return e["w"] >= 3840 and e["h"] >= 2160
+
+
+def has_enough_speed(entry):
+    """下载速度必须达到码率的 SPEED_HEADROOM 倍，未知码率时按通过处理。"""
+    speed = entry.get("download_mbps") or 0
+    bitrate = entry.get("mbps") or 0
+    if not speed or not bitrate:
+        return True
+    return speed >= bitrate * SPEED_HEADROOM
 
 
 def classify(entry):
@@ -551,7 +573,9 @@ def report(path, picked, counts, checked, feeds):
         if not uhd:
             f.write("本轮未找到通过解码及直播复核的 2160p 或以上线路。\n\n")
         for e in uhd:
-            f.write(f'- {e["ch"]}{label(e)}\n')
+            speed = e.get("download_mbps")
+            speed_text = f'，实测下载 {speed:g} Mbps' if speed else ''
+            f.write(f'- {e["ch"]}{label(e)}{speed_text}\n')
         f.write("\n## 各频道首选线路\n\n")
         f.write("以下各列来自同一条首选线路。耗时包含清单读取、分片采样和解码，码率按整段长度估算。"
                 "检测结果只代表本次构建网络，不保证各地区都能播放。\n\n")
@@ -618,6 +642,12 @@ def main():
     decoded, counts = probe_all(pool, args.workers, args.timeout)
     print("[3/4] 复核直播分片，按画质补位", flush=True)
     picked, checked = select_live(decoded, args.per, args.workers, args.timeout)
+    if SPEED_REJECTED:
+        names = "、".join(
+            f'{r["ch"]}({r["mbps"] or 0:g}→{r["download_mbps"] or 0:g}Mbps)'
+            for r in SPEED_REJECTED
+        )
+        print(f"  速度不达标已过滤 {len(SPEED_REJECTED)} 条：{names}", flush=True)
     if len(picked) < args.min_channels:
         print(f"仅 {len(picked)} 个频道通过检测，保留原有输出。", file=sys.stderr)
         return 1
