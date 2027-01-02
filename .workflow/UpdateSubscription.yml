@@ -14,11 +14,11 @@ stages:
   strategy: naturally
   trigger: auto
   steps:
-  - step: build@custom
+  - step: custom-build@custom
     name: build_subscription
     displayName: 国内网络实测并生成 1080p/4K 订阅
-    commands:
-    - |
+    upstreamArtifacts: []
+    commands: |
       set -e
       echo "===== 0. 构建环境 ====="
       uname -a
