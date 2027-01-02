@@ -61,6 +61,11 @@ def load_main_keys(out_dir):
     return keys
 
 
+def is_blocked_key(key):
+    """主流程实测卡顿而被屏蔽的频道，补充流程也不允许重新收录。"""
+    return key in {merge_tvbox.channel_key(name) for name in build.LAGGY_CHANNELS}
+
+
 def is_acceptable(entry):
     """Only progressive 1080p+ streams, with enough speed margin over bitrate."""
     width = entry.get("w") or 0
@@ -133,7 +138,7 @@ def add_classified(catalog, candidates, main_keys, row, src_kind, raw_name, url,
     group, display = classified
     display = merge_tvbox.clean_channel_name(display)
     key = merge_tvbox.channel_key(display)
-    if key in main_keys:
+    if key in main_keys or is_blocked_key(key):
         return False
     if key not in catalog:
         catalog[key] = {"key": key, "group": group, "name": display, "url": ""}
@@ -149,7 +154,7 @@ def collect_catalog_and_candidates(out_dir, seed_path, original_path, feeds):
     seed = merge_tvbox.parse_playlist(seed_path)
     for entry in seed:
         key = merge_tvbox.channel_key(entry["name"])
-        if key in main_keys or key in catalog:
+        if key in main_keys or key in catalog or is_blocked_key(key):
             continue
         catalog[key] = {
             "key": key, "group": entry["group"], "name": entry["name"],
@@ -159,6 +164,9 @@ def collect_catalog_and_candidates(out_dir, seed_path, original_path, feeds):
     original = json.loads(Path(original_path).read_text(encoding="utf-8"))
     classified = 0
     for row in original:
+        key = merge_tvbox.channel_key(row.get("name", ""))
+        if is_blocked_key(key):
+            continue
         if add_classified(catalog, candidates, main_keys, row,
                           row.get("source", "other"), row.get("name", ""),
                           row.get("url", "")):
@@ -169,6 +177,8 @@ def collect_catalog_and_candidates(out_dir, seed_path, original_path, feeds):
             continue
         kind = source_kind(origin)
         for entry in build.parse(text, origin):
+            if is_blocked_key(merge_tvbox.channel_key(entry["name"])):
+                continue
             row = {
                 "source": kind, "group": entry.get("group", ""),
                 "name": entry["name"], "url": entry["url"],

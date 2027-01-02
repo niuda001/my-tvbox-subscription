@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import build
 import hls
+import refresh_extras
 
 
 class SpeedFilterTest(unittest.TestCase):
@@ -32,6 +33,19 @@ class SpeedFilterTest(unittest.TestCase):
         self.assertFalse(build.has_enough_speed({"mbps": 8, "download_mbps": 10}))
         self.assertFalse(build.has_enough_speed({"mbps": 40, "download_mbps": 8}))
         self.assertTrue(build.has_enough_speed({"mbps": 0, "download_mbps": 0}))
+
+    def test_laggy_channels_are_not_published(self):
+        entry = dict(ch="CCTV-4K", grp="央视4K", w=3840, h=2160, scan="p", codec="hevc",
+                     depth=10, hdr="HLG", fps=50, mbps=40, ms=100, download_mbps=200,
+                     url="https://tv.test/4k", host="tv.test", logo="")
+        ok = dict(entry, ch="CCTV-1", grp="央视", w=1920, h=1080, codec="h264",
+                  depth=8, hdr="", fps=25, mbps=4, download_mbps=20, url="https://tv.test/1")
+        with patch("build.confirm_live", side_effect=lambda e, _: e):
+            picked, _ = build.select_live([entry, ok], 1, 2, 5)
+        self.assertNotIn("CCTV-4K", picked)
+        self.assertIn("CCTV-1", picked)
+        self.assertTrue(refresh_extras.is_blocked_key("河北卫视4K"))
+        self.assertFalse(refresh_extras.is_blocked_key("河北卫视"))
 
 
 if __name__ == "__main__":

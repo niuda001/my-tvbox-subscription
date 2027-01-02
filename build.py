@@ -27,6 +27,8 @@ import hls
 # 下载速度至少要是码率的这个倍数，才发布；否则播放时容易卡顿。
 # 1.5 倍表示留出 50% 的缓冲余量。
 SPEED_HEADROOM = 1.5
+# 实测在电视上播放卡顿的频道：即使云端测速通过也直接过滤，不再发布。
+LAGGY_CHANNELS = frozenset({"CCTV-4K", "河北卫视4K"})
 # 因为速度不达标而被剔除的候选，写入日志便于核对（仅本次进程内有效）。
 SPEED_REJECTED = []
 
@@ -434,6 +436,8 @@ def select_live(decoded, per, workers, timeout):
     for entry in decoded:
         e = classify(entry)
         ch = e["ch"]
+        if ch in LAGGY_CHANNELS:
+            continue
         entries = candidates[ch]
         preferred = PREFERRED_HOSTS.get(ch)
         if (preferred and e["host"] not in preferred and not is_uhd(e)
